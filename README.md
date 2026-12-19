@@ -1,5 +1,7 @@
 # Avatcado for Rails
 
+<img src="https://www.avatcado.com/logo-512.png" width="64" height="64" alt="" />
+
 [![CI](https://github.com/avatcado/avatcado-rails/actions/workflows/ci.yml/badge.svg)](https://github.com/avatcado/avatcado-rails/actions/workflows/ci.yml)
 [![Rails 8](https://img.shields.io/badge/Rails-8.0%20%7C%208.1-CC0000)](https://rubyonrails.org/)
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
