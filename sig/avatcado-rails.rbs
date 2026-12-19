@@ -1,0 +1,46 @@
+module Avatcado
+  module Rails
+    VERSION: String
+    SDK_VERSION: String
+
+    class ConfigurationError < StandardError
+    end
+
+    class DisabledError < StandardError
+    end
+
+    class Configuration
+      attr_accessor enabled: bool
+      attr_accessor timeout: Numeric
+      attr_accessor total_timeout: Numeric
+      attr_accessor max_retry_delay: Numeric
+      attr_accessor retries: Integer
+      attr_accessor notifications: bool
+      attr_writer api_key: String
+      attr_writer client: Avatcado::Client
+      attr_writer webhook_secret: String
+      attr_writer transport: Avatcado::HTTP::_Transport
+      def enabled?: () -> bool
+      def client: () -> Avatcado::Client
+      def webhook_secret: () -> String
+      def finalize!: () -> self
+    end
+
+    interface _WebhookRequest
+      def get_header: (String) -> (String | Array[String] | nil)
+      def raw_post: () -> String
+    end
+
+    def self.configuration: () -> Configuration
+    def self.client: () -> Avatcado::Client
+    def self.with_client: [T] (Avatcado::Client) { (Avatcado::Client) -> T } -> T
+    def self.verify_webhook: (_WebhookRequest, ?secret: String, ?now: Time, ?tolerance: Integer) -> Avatcado::event
+
+    module Validations
+    end
+
+    module TestHelper
+      def with_avatcado: [T] () { (Avatcado::Testing::Mock) -> T } -> T
+    end
+  end
+end
