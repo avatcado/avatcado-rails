@@ -10,7 +10,7 @@ Add local VAT, GST and EORI checks to Active Model and Active Record. Opt in to 
 
 ## Installation
 
-This first release is a candidate. Until the RubyGems release is verified, use the [local installation instructions](CONTRIBUTING.md). Once version 0.1.0 is available, add `gem "avatcado-rails", "~> 0.1.0"` to your Gemfile and run `bundle install`. Rails loads the Railtie automatically. A project that disables automatic gem loading should `require "avatcado-rails"` before the application initializes.
+Add `gem "avatcado-rails", "~> 0.1.0"` to your Gemfile and run `bundle install`. Rails loads the Railtie automatically. A project that disables automatic gem loading should `require "avatcado-rails"` before the application initializes.
 
 | Dependency | Supported versions |
 | --- | --- |

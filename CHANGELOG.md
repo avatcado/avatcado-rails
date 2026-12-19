@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 0.1.0
+
 - Added Railtie configuration, custom client injection, parameter filtering and optional Active Support notifications.
 - Added local VAT, GST and EORI validators with opt-in remote checks and typed outage propagation.
 - Added raw webhook verification, isolated test helpers, RBS declarations and a runnable Rails checkout application.
