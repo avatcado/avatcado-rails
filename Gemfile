@@ -3,7 +3,7 @@
 source "https://rubygems.org"
 gemspec
 
-gem "minitest", "~> 5.27"
+gem "minitest", "~> 6.1"
 gem "rbs", "~> 4.3"
 if ENV["RAILS_VERSION"]
   gem "activemodel", ENV.fetch("RAILS_VERSION")
