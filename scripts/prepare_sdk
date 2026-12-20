@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+# Build the pinned public SDK before its release, or fetch the exact stable package.
+set -euo pipefail
+
+reject_sdk_source() {
+  printf '%s\n' 'Invalid Ruby SDK source or version' >&2
+  exit 64
+}
+
+[[ $# -ge 1 && $# -le 2 ]] || reject_sdk_source
+mkdir "$1"
+out=$(cd "$1" && pwd -P)
+version=$(ruby -r ./lib/avatcado/rails/version -e 'print Avatcado::Rails::SDK_VERSION')
+[[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || reject_sdk_source
+artifact="$out/avatcado-$version.gem"
+candidate="$artifact"
+revision=${AVATCADO_RUBY_REVISION:-}
+digest=${AVATCADO_RUBY_REGISTRY_SHA256:-}
+
+if [[ -n "$revision" ]]; then
+  [[ -z "$digest" && "$revision" =~ ^[0-9a-f]{40}$ ]] || reject_sdk_source
+  repo=${2:-.build/ruby}
+  origin=$(git -C "$repo" remote get-url origin) || reject_sdk_source
+  [[ "$origin" == "https://github.com/avatcado/avatcado-ruby.git" || "$origin" == "https://github.com/avatcado/avatcado-ruby" ]] || reject_sdk_source
+  [[ "$(git -C "$repo" rev-parse HEAD)" == "$revision" ]] || reject_sdk_source
+  # Export the requested commit without any untracked files or local edits.
+  mkdir "$out/source"
+  git -C "$repo" archive "$revision" | tar -xf - -C "$out/source"
+  (
+    cd "$out/source"
+    SOURCE_DATE_EPOCH=1768478400 gem build --strict --norc avatcado.gemspec --output "$artifact"
+  )
+else
+  [[ $# == 1 && "$digest" =~ ^[0-9a-f]{64}$ ]] || reject_sdk_source
+  mkdir "$out/download"
+  candidate="$out/download/avatcado-$version.gem"
+  (
+    cd "$out/download"
+    gem fetch --norc --clear-sources --source https://rubygems.org --platform ruby --no-prerelease --version "$version" avatcado
+  )
+  [[ -f "$candidate" && ! -L "$candidate" ]] || reject_sdk_source
+  actual=$(ruby -rdigest -e 'print Digest::SHA256.file(ARGV.fetch(0)).hexdigest' "$candidate")
+  [[ "$actual" == "$digest" ]] || reject_sdk_source
+fi
+
+ruby -r ./scripts/verify_package -e 'PackageCheck.check_sdk(ARGV.fetch(0))' "$candidate"
+if [[ "$candidate" != "$artifact" ]]; then
+  mv "$candidate" "$artifact"
+  rmdir "$out/download"
+fi
