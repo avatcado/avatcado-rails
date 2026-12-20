@@ -13,7 +13,7 @@ Gem::Specification.new do |spec|
   spec.required_ruby_version = ">= 3.3"
   spec.files = Dir["lib/**/*.rb", "sig/**/*.rbs"].sort + %w[LICENSE README.md CHANGELOG.md SECURITY.md]
   spec.require_paths = ["lib"]
-  spec.add_dependency "avatcado", "~> #{Avatcado::Rails::SDK_VERSION}"
+  spec.add_dependency "avatcado", "~> 0.1.0"
   spec.add_dependency "railties", ">= 8.0", "< 8.2"
   spec.add_dependency "activemodel", ">= 8.0", "< 8.2"
   spec.metadata = {

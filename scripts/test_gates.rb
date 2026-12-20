@@ -31,6 +31,13 @@ class GateTest < Minitest::Test
     refute PackageCheck.release_version?(nil)
   end
 
+  def test_sdk_requirement_is_literal_and_matches_the_supported_version
+    # Dependabot replaces interpolated requirements when it sanitizes the gemspec.
+    path = File.join(PackageCheck::ROOT, "avatcado-rails.gemspec")
+    declarations = File.readlines(path).map(&:strip).grep(/\Aspec\.add_dependency "avatcado",/)
+    assert_equal [%Q(spec.add_dependency "avatcado", "~> #{PackageCheck::SDK_VERSION}")], declarations
+  end
+
   def test_missing_or_incompatible_sdk
     assert_raises(RuntimeError) { PackageCheck.check_sdk(nil) }
     assert_raises(RuntimeError) { PackageCheck.check_sdk("missing.gem") }
